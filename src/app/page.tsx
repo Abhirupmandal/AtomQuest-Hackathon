@@ -1,65 +1,117 @@
-import Image from "next/image";
+import { prisma } from '@/lib/prisma'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { login, getCurrentUser } from '@/actions/auth'
+import { redirect } from 'next/navigation'
+import { Target, Users, ShieldAlert, UserSquare2 } from 'lucide-react'
 
-export default function Home() {
+export default async function Home() {
+  const currentUser = await getCurrentUser()
+
+  if (currentUser) {
+    if (currentUser.role === 'EMPLOYEE') redirect('/employee/dashboard')
+    if (currentUser.role === 'MANAGER') redirect('/manager/dashboard')
+    if (currentUser.role === 'ADMIN') redirect('/admin/dashboard')
+  }
+
+  const users = await prisma.user.findMany()
+
+  const admin = users.find(u => u.role === 'ADMIN')
+  const manager = users.find(u => u.role === 'MANAGER')
+  const employee = users.find(u => u.role === 'EMPLOYEE')
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col items-center justify-center min-h-[80vh] max-w-4xl mx-auto space-y-12">
+      <div className="text-center space-y-4">
+        <div className="flex justify-center mb-6">
+          <div className="h-20 w-20 bg-blue-100 rounded-2xl flex items-center justify-center">
+            <Target className="h-12 w-12 text-blue-600" />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">
+          Welcome to AtomQuest
+        </h1>
+        <p className="text-xl text-muted-foreground max-w-[600px] mx-auto">
+          The ultimate platform for setting, aligning, and tracking goals across your entire organization.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+        {/* Admin Login */}
+        {admin && (
+          <Card className="hover:border-blue-500 transition-colors shadow-sm cursor-pointer group">
+            <form action={async () => {
+              'use server'
+              await login(admin.id)
+            }}>
+              <button className="w-full text-left h-full" type="submit">
+                <CardHeader>
+                  <div className="h-10 w-10 bg-slate-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-blue-50 transition-colors">
+                    <ShieldAlert className="h-5 w-5 text-slate-600 group-hover:text-blue-600" />
+                  </div>
+                  <CardTitle>Admin</CardTitle>
+                  <CardDescription>Manage cycles, view org completion, and set shared goals.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm font-medium text-slate-900">{admin.name}</p>
+                  <p className="text-xs text-slate-500">{admin.email}</p>
+                </CardContent>
+              </button>
+            </form>
+          </Card>
+        )}
+
+        {/* Manager Login */}
+        {manager && (
+          <Card className="hover:border-blue-500 transition-colors shadow-sm cursor-pointer group">
+            <form action={async () => {
+              'use server'
+              await login(manager.id)
+            }}>
+              <button className="w-full text-left h-full" type="submit">
+                <CardHeader>
+                  <div className="h-10 w-10 bg-slate-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-blue-50 transition-colors">
+                    <Users className="h-5 w-5 text-slate-600 group-hover:text-blue-600" />
+                  </div>
+                  <CardTitle>Manager</CardTitle>
+                  <CardDescription>Review and approve team goals, and conduct quarterly check-ins.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm font-medium text-slate-900">{manager.name}</p>
+                  <p className="text-xs text-slate-500">{manager.email}</p>
+                </CardContent>
+              </button>
+            </form>
+          </Card>
+        )}
+
+        {/* Employee Login */}
+        {employee && (
+          <Card className="hover:border-blue-500 transition-colors shadow-sm cursor-pointer group">
+            <form action={async () => {
+              'use server'
+              await login(employee.id)
+            }}>
+              <button className="w-full text-left h-full" type="submit">
+                <CardHeader>
+                  <div className="h-10 w-10 bg-slate-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-blue-50 transition-colors">
+                    <UserSquare2 className="h-5 w-5 text-slate-600 group-hover:text-blue-600" />
+                  </div>
+                  <CardTitle>Employee</CardTitle>
+                  <CardDescription>Create goals, update quarterly achievements, and track progress.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm font-medium text-slate-900">{employee.name}</p>
+                  <p className="text-xs text-slate-500">{employee.email}</p>
+                </CardContent>
+              </button>
+            </form>
+          </Card>
+        )}
+      </div>
+      
+      <div className="text-center text-sm text-slate-500 pt-8">
+        Hackathon Demo — Select a role above to explore the portal.
+      </div>
     </div>
-  );
+  )
 }

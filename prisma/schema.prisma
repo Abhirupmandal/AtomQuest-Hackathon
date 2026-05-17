@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String   // "EMPLOYEE", "MANAGER", "ADMIN"
+  managerId String?
+  manager   User?    @relation("ManagerToEmployee", fields: [managerId], references: [id])
+  employees User[]   @relation("ManagerToEmployee")
+
+  goalSheets GoalSheet[]
+  checkIns   CheckIn[]   @relation("ManagerCheckIns")
+}
+
+model GoalSheet {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   User     @relation(fields: [employeeId], references: [id])
+  cycle      String   // e.g. "2026-Q1"
+  status     String   @default("DRAFT") // "DRAFT", "SUBMITTED", "APPROVED", "LOCKED"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  goals      Goal[]
+}
+
+model Goal {
+  id          String    @id @default(cuid())
+  goalSheetId String
+  goalSheet   GoalSheet @relation(fields: [goalSheetId], references: [id])
+  
+  thrustArea  String
+  title       String
+  description String
+  uomType     String    // "NUMERIC", "PERCENT", "TIMELINE", "ZERO"
+  target      Float
+  weightage   Float
+
+  sharedGoalId String?  // If populated, this goal was pushed by an admin
+
+  checkIns    CheckIn[]
+}
+
+model CheckIn {
+  id               String   @id @default(cuid())
+  goalId           String
+  goal             Goal     @relation(fields: [goalId], references: [id])
+  
+  quarter          String   // "Q1", "Q2", "Q3", "Q4"
+  status           String   @default("NOT_STARTED") // "NOT_STARTED", "ON_TRACK", "COMPLETED"
+  actualAchievement Float?
+  managerComment   String?
+  managerId        String?  // Manager who added the comment
+  manager          User?    @relation("ManagerCheckIns", fields: [managerId], references: [id])
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
