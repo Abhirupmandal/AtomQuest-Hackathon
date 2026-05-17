@@ -73,32 +73,41 @@ graph TD
 The portal supports three fully realized user journeys, each validated with strict server-side logic:
 
 ```mermaid
-stateDiagram-v2
-    [*] --> LoginPortal : Authenticate SSO / Entra ID
-    
-    state Employee_Journey {
-        LoginPortal --> CreateGoals : Role = EMPLOYEE
-        CreateGoals --> CheckValidations : Add Target & Weightage (>10%)
-        CheckValidations --> SubmitGoalSheet : Weightage Sums to Exactly 100%
-        SubmitGoalSheet --> WaitForApproval : Lock Sheet to SUBMITTED
-        WaitForApproval --> LogQuarterlyActuals : Status = APPROVED
-    }
+flowchart TD
+    Start([🔑 SSO Authentication]) --> RoleSelect{Role Selected}
 
-    state Manager_Journey {
-        LoginPortal --> PendingRoster : Role = MANAGER
-        PendingRoster --> ReviewGoals : Inspect Reportee Drafts
-        ReviewGoals --> ReturnToDraft : Request Adjustments with Comments
-        ReviewGoals --> ApproveAndLock : Status Reached = APPROVED
-        ApproveAndLock --> AddCheckinComments : Add Quarterly Feedback
-    }
+    subgraph Employee ["👤 Employee Journey"]
+        RoleSelect -->|EMPLOYEE| Create["📝 Create Goals (Thrust Areas & UoM)"]
+        Create --> Validate{"⚖️ Weight Validation"}
+        Validate -->|Fail: <10% per goal or total != 100%| Create
+        Validate -->|Pass: Exactly 100%| Submit["📤 Submit Sheet to Manager"]
+        Submit --> Locked["🔒 Sheet Locked (SUBMITTED)"]
+        Locked --> LogActuals["📈 Log Quarterly Actuals (Once Approved)"]
+    end
 
-    state Admin_Journey {
-        LoginPortal --> AdminConsole : Role = ADMIN
-        AdminConsole --> DispatchKPIs : Push Global Shared Goals
-        AdminConsole --> SetWarnings : Adjust Salary & 5-Layer Warnings
-        AdminConsole --> AuditTracker : View Real-time Work Logs & Export CSV
-        AdminConsole --> EscalationDesk : Adjust Timelines & View Escalations Log
-    }
+    subgraph Manager ["👥 Manager Journey"]
+        RoleSelect -->|MANAGER| Roster["📋 Span of Control Employee Roster"]
+        Roster --> Review["🔍 Review Submitted Sheets"]
+        Review --> Return["↩️ Return with Feedback (DRAFT)"]
+        Review --> Approve["✅ Approve & Lock Goal Weights"]
+        Approve --> Coaching["💬 Add Quarterly Coaching Comments"]
+    end
+
+    subgraph Admin ["⚡ Executive Admin Journey"]
+        RoleSelect -->|ADMIN| Console["⚙️ HR Admin Control Center"]
+        Console --> Shared["📢 Push Global Shared Goals (Safety/KPI)"]
+        Console --> Warnings["⚠️ Adjust Warnings & Salary Levels"]
+        Console --> Audit["🕵️ Search Live Audit Trail Logs"]
+        Console --> CSV["📊 Export Corporate Achievement CSV"]
+        Console --> Timeline["📅 Toggle Active Escalation Windows"]
+    end
+
+    classDef empStyle fill:#042f1a,stroke:#10b981,stroke-width:1px,color:#fff;
+    classDef mgrStyle fill:#0c0a09,stroke:#6366f1,stroke-width:1px,color:#fff;
+    classDef admStyle fill:#1e1b4b,stroke:#a855f7,stroke-width:1px,color:#fff;
+    class Employee empStyle;
+    class Manager mgrStyle;
+    class Admin admStyle;
 ```
 
 ### 1. 👤 The Employee Journey
