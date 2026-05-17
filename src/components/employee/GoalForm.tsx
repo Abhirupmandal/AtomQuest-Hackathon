@@ -13,6 +13,7 @@ import { Plus } from 'lucide-react'
 export function GoalForm() {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -20,6 +21,7 @@ export function GoalForm() {
     const formData = new FormData(e.currentTarget)
     
     try {
+      setError(null)
       await createOrUpdateGoal({
         thrustArea: formData.get('thrustArea') as string,
         title: formData.get('title') as string,
@@ -31,6 +33,7 @@ export function GoalForm() {
       toast.success('Goal created successfully')
       setOpen(false)
     } catch (err: any) {
+      setError(err.message || 'Failed to create goal')
       toast.error(err.message || 'Failed to create goal')
     } finally {
       setLoading(false)
@@ -62,11 +65,11 @@ export function GoalForm() {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="uomType">Unit of Measure</Label>
-              <Select name="uomType" defaultValue="NUMERIC">
+              <Select name="uomType" defaultValue="MIN">
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="NUMERIC">Numeric</SelectItem>
-                  <SelectItem value="PERCENT">Percentage (%)</SelectItem>
+                  <SelectItem value="MIN">Min (Numeric / %)</SelectItem>
+                  <SelectItem value="MAX">Max (Numeric / %)</SelectItem>
                   <SelectItem value="TIMELINE">Timeline</SelectItem>
                   <SelectItem value="ZERO">Zero-based</SelectItem>
                 </SelectContent>
@@ -81,8 +84,13 @@ export function GoalForm() {
             <Label htmlFor="weightage">Weightage (%) - Min 10%</Label>
             <Input id="weightage" name="weightage" type="number" min="10" max="100" required />
           </div>
+          {error && (
+            <div className="p-3 rounded-lg bg-red-950/30 border border-red-500/20 text-red-400 text-sm text-center">
+              {error}
+            </div>
+          )}
           <div className="pt-4 flex justify-end">
-            <Button type="submit" disabled={loading}>
+            <Button type="submit" disabled={loading} className="bg-primary hover:bg-primary/90 text-primary-foreground">
               {loading ? 'Saving...' : 'Save Goal'}
             </Button>
           </div>

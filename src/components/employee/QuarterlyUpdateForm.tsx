@@ -8,9 +8,19 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { toast } from 'sonner'
-import { Activity } from 'lucide-react'
+import { Activity, Lock } from 'lucide-react'
 
-export function QuarterlyUpdateForm({ goalId, quarter }: { goalId: string, quarter: string }) {
+export function QuarterlyUpdateForm({ 
+  goalId, 
+  quarter, 
+  disabled = false, 
+  opens = '' 
+}: { 
+  goalId: string, 
+  quarter: string, 
+  disabled?: boolean, 
+  opens?: string 
+}) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
 
@@ -35,11 +45,25 @@ export function QuarterlyUpdateForm({ goalId, quarter }: { goalId: string, quart
     }
   }
 
+  if (disabled) {
+    return (
+      <Button 
+        variant="outline" 
+        size="sm" 
+        disabled 
+        className="gap-2 text-xs h-8 opacity-50 cursor-not-allowed border-white/10 bg-white/5 text-slate-400"
+        title={`Locked. Window opens in ${opens}.`}
+      >
+        <Lock className="h-3 w-3 text-slate-500" /> {quarter} Locked
+      </Button>
+    )
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={
-        <Button variant="outline" size="sm" className="gap-2 text-xs h-8">
-          <Activity className="h-3 w-3" /> Update {quarter}
+        <Button variant="outline" size="sm" className="gap-2 text-xs h-8 border-primary/30 hover:border-primary/50 text-white bg-primary/10">
+          <Activity className="h-3 w-3 text-primary animate-pulse" /> Update {quarter}
         </Button>
       } />
       <DialogContent className="sm:max-w-[400px]">

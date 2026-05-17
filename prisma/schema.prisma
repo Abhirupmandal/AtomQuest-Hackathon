@@ -8,16 +8,31 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  role      String   // "EMPLOYEE", "MANAGER", "ADMIN"
-  managerId String?
-  manager   User?    @relation("ManagerToEmployee", fields: [managerId], references: [id])
-  employees User[]   @relation("ManagerToEmployee")
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  password    String?
+  role        String   // "EMPLOYEE", "MANAGER", "ADMIN"
+  managerId   String?
+  manager     User?    @relation("ManagerToEmployee", fields: [managerId], references: [id])
+  employees   User[]   @relation("ManagerToEmployee")
+
+  // Advanced Appraisal Analytics
+  salary      Float    @default(75000)
+  warnings    Int      @default(0) // 0 to 5 warning layers
+  adminAlerts String?  // JSON string for admin alerts
 
   goalSheets GoalSheet[]
   checkIns   CheckIn[]   @relation("ManagerCheckIns")
+}
+
+model AdminAction {
+  id         String   @id @default(cuid())
+  employeeId String?
+  managerId  String?
+  type       String   // "SALARY", "WARNING", "TASK", "DIRECTIVE"
+  message    String
+  createdAt  DateTime @default(now())
 }
 
 model GoalSheet {
@@ -63,4 +78,16 @@ model CheckIn {
 
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+  senderId    String
+  senderName  String
+  senderRole  String
+  receiverId  String   // User ID or "ADMIN" to catch general admin notifications
+  content     String
+  isDoubt     Boolean  @default(false)
+  doubtStatus String?  // "PENDING", "RESOLVED" (only used if isDoubt is true)
+  createdAt   DateTime @default(now())
 }
