@@ -11,34 +11,34 @@ Below is the complete architectural layout illustrating the data flow, security 
 ```mermaid
 graph TD
     %% Roles & Access Points
-    subgraph Client Desk (Browser UI)
+    subgraph ClientDesk ["Client Desk (Browser UI)"]
         EmpUI["👤 Employee Portal (Draft Goals, Check-ins)"]
         MgrUI["👥 Manager Review Desk (Approvals, Comments)"]
         AdmUI["⚡ Executive Admin Workspace (Analytics, Escalations)"]
     end
 
     %% Routing & Authentication Layer
-    subgraph Enterprise Edge Gateway
+    subgraph EdgeGateway ["Enterprise Edge Gateway"]
         SSO["🔐 Microsoft Entra ID (Azure AD SSO)"]
         CookieAuth["🍪 Cookie-based Session Manager"]
     end
 
     %% Application Server
-    subgraph Next.js 16 Production Core (Serverless Hosting)
-        subgraph Server Actions (Type-Safe RPC)
+    subgraph NextCore ["Next.js 16 Production Core (Serverless Hosting)"]
+        subgraph ServerActions ["Server Actions (Type-Safe RPC)"]
             GoalAction["📝 Goal Form Actions (Validations)"]
             CheckInAction["🎯 Quarterly Check-in Handler"]
             AdminActions["⚙️ Admin Escalation & Salary Engine"]
         end
         
-        subgraph Data & Caching Strategy
+        subgraph DataStrategy ["Data & Caching Strategy"]
             Redis["⚡ Redis Cache Layer (Dashboard Buffering)"]
             PrismaORM["💎 Prisma ORM Client"]
         end
     end
 
     %% Persistence & Notification Layer
-    subgraph Storage & Webhooks
+    subgraph StorageWebhooks ["Storage & Webhooks"]
         SQLite["💾 SQLite Database File (dev.db)"]
         TeamsBot["💬 MS Teams Webhook Notification Dispatcher"]
     end
