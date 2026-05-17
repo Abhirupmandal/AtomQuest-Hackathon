@@ -167,3 +167,11 @@ flowchart TD
 ### 2. Enterprise Production Hosting
 * **App Server:** Easily deployable to **Vercel** with one click.
 * **Database Scaling:** Transition seamlessly from SQLite to PostgreSQL by altering the `provider` line in `prisma/schema.prisma` to `postgresql` and passing a connection string from Supabase, Neon, or AWS RDS.
+
+---
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Abhirup Mandal
